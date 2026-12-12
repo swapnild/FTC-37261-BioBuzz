@@ -119,6 +119,18 @@ public abstract class AutonomousFunctions extends LinearOpMode {
 
 
     GoBildaPinpointDriver odometry; // Declare OpMode member for the Odometry Computer
+    public double XinchesTraveled;
+    public double YinchesTraveled;
+    public double heading;
+
+    public double relativeXinchesTraveled;
+    public double relativeYinchesTraveled;
+    public double relativeHeading;
+
+    public double XinchesAtReset;
+    public double YinchesAtReset;
+    public double headingAtReset;
+
 
     // To find the VID/PID for a camera:
     //
@@ -312,14 +324,27 @@ public abstract class AutonomousFunctions extends LinearOpMode {
         //the above resets everything, which we definitely need to do before starting a match
 
     }
-    protected void updateOdometry() {
+    public void updateOdometry() {
         Pose2D currentPosition = odometry.getPosition();
-        double XinchesTraveled = currentPosition.getX(DistanceUnit.INCH);
-        double YinchesTraveled = currentPosition.getY(DistanceUnit.INCH);
-        double heading = currentPosition.getHeading(AngleUnit.DEGREES);
 
+        XinchesTraveled = currentPosition.getX(DistanceUnit.INCH);
+        YinchesTraveled = currentPosition.getY(DistanceUnit.INCH);
+        heading = currentPosition.getHeading(AngleUnit.DEGREES);
 
+        telemetry.addData("X inches Traveled", XinchesTraveled);
+        telemetry.addData("Y inches Traveled", YinchesTraveled);
+        telemetry.addData("heading", heading);
+        telemetry.update();
+
+        relativeXinchesTraveled = XinchesTraveled - XinchesAtReset;
+        relativeYinchesTraveled = YinchesTraveled - YinchesAtReset;
     }
+    public void resetOdometry() {
+        XinchesAtReset = XinchesTraveled;
+        YinchesAtReset = YinchesTraveled;
+        headingAtReset = heading;
+    }
+
     /**
      * Drives the robot with specified movement vectors for a given duration in seconds.
      *
@@ -536,9 +561,39 @@ public abstract class AutonomousFunctions extends LinearOpMode {
         }
 
     }
-    protected void driveForward(int inches) {
-        while XinchesTraveled < inches {
-
+    protected void driveToByOdometry(double forwardInches, double strafeInches, double degreeRotation) {
+        if (XinchesTraveled < forwardInches) {
+            while (XinchesTraveled < forwardInches) {
+                mecanumDrive(0, 1, 0);
+                updateOdometry();
+            }
+        } else {
+            while (XinchesTraveled > forwardInches);
+            updateOdometry();
         }
+        if (YinchesTraveled < strafeInches) {
+            while (YinchesTraveled < strafeInches) {
+                mecanumDrive(0, 1, 0);
+                updateOdometry();
+            }
+        } else {
+            while (YinchesTraveled > strafeInches) {
+                mecanumDrive(0, -1, 0);
+                updateOdometry();
+            }
+        }
+        mecanumDrive(0, 0, 0);
+        if (heading < degreeRotation) {
+            while (heading < degreeRotation) {
+                mecanumDrive(0, 0, 1);
+                updateOdometry();
+            }
+        } else {
+            while (heading > degreeRotation) {
+                mecanumDrive(0, 0, -1);
+                updateOdometry();
+            }
+        }
+        mecanumDrive(0, 0, 0);
     }
 }
