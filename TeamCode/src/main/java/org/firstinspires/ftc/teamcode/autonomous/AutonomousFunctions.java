@@ -440,7 +440,7 @@ public abstract class AutonomousFunctions extends LinearOpMode {
      * @param strafe   Right/left strafe power vector (-1.0 to 1.0).
      * @param rotate   Clockwise/counter-clockwise rotation power vector (-1.0 to 1.0).
      */
-    void mecanumDrive(double forward, double strafe, double rotate) {
+    protected void mecanumDrive(double forward, double strafe, double rotate) {
         leftFrontPower = forward + strafe + rotate;
         rightFrontPower = forward - strafe - rotate;
         leftBackPower = forward - strafe + rotate;
