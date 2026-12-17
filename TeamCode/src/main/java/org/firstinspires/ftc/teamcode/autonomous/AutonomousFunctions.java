@@ -43,11 +43,16 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 
 import java.util.Arrays;
 import java.util.List;
@@ -100,6 +105,8 @@ public abstract class AutonomousFunctions extends LinearOpMode {
 
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
 
+
+
     /**
      * The variable to store our instance of the AprilTag processor.
      */
@@ -109,6 +116,21 @@ public abstract class AutonomousFunctions extends LinearOpMode {
      * The variable to store our instance of the vision portal.
      */
     private VisionPortal visionPortal;
+
+
+    GoBildaPinpointDriver odometry; // Declare OpMode member for the Odometry Computer
+    public double XinchesTraveled;
+    public double YinchesTraveled;
+    public double heading;
+
+    public double relativeXinchesTraveled;
+    public double relativeYinchesTraveled;
+    public double relativeHeading;
+
+    public double XinchesAtReset;
+    public double YinchesAtReset;
+    public double headingAtReset;
+
 
     // To find the VID/PID for a camera:
     //
@@ -292,8 +314,35 @@ public abstract class AutonomousFunctions extends LinearOpMode {
 
         // Disable or re-enable the aprilTag processor at any time.
         //visionPortal.setProcessorEnabled(aprilTag, true);
+        odometry = hardwareMap.get(GoBildaPinpointDriver.class,"odometry");
+        // DEFINITELY SET OFFSETS!!!!
+        odometry.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
+        odometry.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        //also do stuff with this
+        odometry.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        odometry.resetPosAndIMU();
+        //the above resets everything, which we definitely need to do before starting a match
 
+    }
+    public void updateOdometry() {
+        Pose2D currentPosition = odometry.getPosition();
 
+        XinchesTraveled = currentPosition.getX(DistanceUnit.INCH);
+        YinchesTraveled = currentPosition.getY(DistanceUnit.INCH);
+        heading = currentPosition.getHeading(AngleUnit.DEGREES);
+
+        telemetry.addData("X inches Traveled", XinchesTraveled);
+        telemetry.addData("Y inches Traveled", YinchesTraveled);
+        telemetry.addData("heading", heading);
+        telemetry.update();
+
+        relativeXinchesTraveled = XinchesTraveled - XinchesAtReset;
+        relativeYinchesTraveled = YinchesTraveled - YinchesAtReset;
+    }
+    public void resetOdometry() {
+        XinchesAtReset = XinchesTraveled;
+        YinchesAtReset = YinchesTraveled;
+        headingAtReset = heading;
     }
 
     /**
@@ -304,6 +353,7 @@ public abstract class AutonomousFunctions extends LinearOpMode {
      * @param rotate   Power for clockwise/counter-clockwise rotation (-1.0 to 1.0).
      * @param seconds  Duration in seconds to execute the movement.
      */
+
     protected void mecanumDriveFor(double forward, double strafe, double rotate, double seconds) {
         telemetry.log().add(String.format("Driving (F:%.1f, S:%.1f, R:%.1f) for %.1fs", forward, strafe, rotate, seconds));
         runtime.reset();
@@ -390,7 +440,7 @@ public abstract class AutonomousFunctions extends LinearOpMode {
      * @param strafe   Right/left strafe power vector (-1.0 to 1.0).
      * @param rotate   Clockwise/counter-clockwise rotation power vector (-1.0 to 1.0).
      */
-    void mecanumDrive(double forward, double strafe, double rotate) {
+    protected void mecanumDrive(double forward, double strafe, double rotate) {
         leftFrontPower = forward + strafe + rotate;
         rightFrontPower = forward - strafe - rotate;
         leftBackPower = forward - strafe + rotate;
@@ -510,5 +560,40 @@ public abstract class AutonomousFunctions extends LinearOpMode {
             sleep(50);
         }
 
+    }
+    protected void driveToByOdometry(double forwardInches, double strafeInches, double degreeRotation) {
+        if (XinchesTraveled < forwardInches) {
+            while (XinchesTraveled < forwardInches) {
+                mecanumDrive(0, 1, 0);
+                updateOdometry();
+            }
+        } else {
+            while (XinchesTraveled > forwardInches);
+            updateOdometry();
+        }
+        if (YinchesTraveled < strafeInches) {
+            while (YinchesTraveled < strafeInches) {
+                mecanumDrive(0, 1, 0);
+                updateOdometry();
+            }
+        } else {
+            while (YinchesTraveled > strafeInches) {
+                mecanumDrive(0, -1, 0);
+                updateOdometry();
+            }
+        }
+        mecanumDrive(0, 0, 0);
+        if (heading < degreeRotation) {
+            while (heading < degreeRotation) {
+                mecanumDrive(0, 0, 1);
+                updateOdometry();
+            }
+        } else {
+            while (heading > degreeRotation) {
+                mecanumDrive(0, 0, -1);
+                updateOdometry();
+            }
+        }
+        mecanumDrive(0, 0, 0);
     }
 }
