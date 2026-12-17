@@ -316,7 +316,7 @@ public abstract class AutonomousFunctions extends LinearOpMode {
         //visionPortal.setProcessorEnabled(aprilTag, true);
         odometry = hardwareMap.get(GoBildaPinpointDriver.class,"odometry");
         // DEFINITELY SET OFFSETS!!!!
-        odometry.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
+        odometry.setOffsets(25.4, -127.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
         odometry.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         //also do stuff with this
         odometry.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
