@@ -325,6 +325,7 @@ public abstract class AutonomousFunctions extends LinearOpMode {
 
     }
     public void updateOdometry() {
+        odometry.update();
         Pose2D currentPosition = odometry.getPosition();
 
         XinchesTraveled = currentPosition.getX(DistanceUnit.INCH);
@@ -563,37 +564,37 @@ public abstract class AutonomousFunctions extends LinearOpMode {
     }
     protected void driveToByOdometry(double forwardInches, double strafeInches, double degreeRotation) {
         if (XinchesTraveled < forwardInches) {
-            while (XinchesTraveled < forwardInches) {
+            while (opModeIsActive() && XinchesTraveled < forwardInches) {
                 mecanumDrive(1, 0, 0);
                 updateOdometry();
             }
         } else {
-            while (XinchesTraveled > forwardInches) {
+            while (opModeIsActive() && XinchesTraveled > forwardInches) {
                 mecanumDrive(-1, 0, 0);
                 updateOdometry();
 
             }
         }
         mecanumDrive(0, 0, 0);
-        if (YinchesTraveled < strafeInches) {
-            while (YinchesTraveled < strafeInches) {
+        if ( YinchesTraveled < strafeInches) {
+            while (opModeIsActive() && YinchesTraveled < strafeInches) {
                 mecanumDrive(0, 1, 0);
                 updateOdometry();
             }
         } else {
-            while (YinchesTraveled > strafeInches) {
+            while (opModeIsActive() && YinchesTraveled > strafeInches) {
                 mecanumDrive(0, -1, 0);
                 updateOdometry();
             }
         }
         mecanumDrive(0, 0, 0);
         if (heading < degreeRotation) {
-            while (heading < degreeRotation) {
+            while (opModeIsActive() && heading < degreeRotation) {
                 mecanumDrive(0, 0, 1);
                 updateOdometry();
             }
         } else {
-            while (heading > degreeRotation) {
+            while (opModeIsActive() && heading > degreeRotation) {
                 mecanumDrive(0, 0, -1);
                 updateOdometry();
             }
