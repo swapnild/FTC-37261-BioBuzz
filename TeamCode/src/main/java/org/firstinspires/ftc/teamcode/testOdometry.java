@@ -9,12 +9,8 @@ public class testOdometry extends AutonomousFunctions {
     @Override
     public void runOpMode() {
         initialize_hardware();
+        waitForStart();
         driveToByOdometry(24, 24, 90);
         driveToByOdometry(-24, -24, -90);
-
-        while (opModeIsActive()) {
-            mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-            updateOdometry();
-        }
     }
 }
