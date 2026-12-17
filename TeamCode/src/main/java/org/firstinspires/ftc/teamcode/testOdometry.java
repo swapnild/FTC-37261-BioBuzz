@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.autonomous.AutonomousFunctions;
-@TeleOp
+@Autonomous
 public class testOdometry extends AutonomousFunctions {
     @Override
     public void runOpMode() {
