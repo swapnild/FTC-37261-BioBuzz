@@ -564,13 +564,17 @@ public abstract class AutonomousFunctions extends LinearOpMode {
     protected void driveToByOdometry(double forwardInches, double strafeInches, double degreeRotation) {
         if (XinchesTraveled < forwardInches) {
             while (XinchesTraveled < forwardInches) {
-                mecanumDrive(0, 1, 0);
+                mecanumDrive(1, 0, 0);
                 updateOdometry();
             }
         } else {
-            while (XinchesTraveled > forwardInches);
-            updateOdometry();
+            while (XinchesTraveled > forwardInches) {
+                mecanumDrive(-1, 0, 0);
+                updateOdometry();
+
+            }
         }
+        mecanumDrive(0, 0, 0);
         if (YinchesTraveled < strafeInches) {
             while (YinchesTraveled < strafeInches) {
                 mecanumDrive(0, 1, 0);
